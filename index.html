@@ -752,6 +752,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mut);m
 .swtg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .swbtns{margin-top:12px}.swbtns .btn{flex:1}
 .swcancel{display:block;margin:6px auto 0}
+.swlinks{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px;color:var(--mut)}
 .wshare{margin-top:10px}.wshare .btn{flex:1}
 @media(prefers-reduced-motion:reduce){.swtg,.swtg::after{transition:none}}
 .swwr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px}.swwr .swhelp{margin:4px 0;flex:1 1 180px}.swrev{white-space:nowrap}
@@ -766,6 +767,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mut);m
 .insb.col{flex-direction:column;align-items:stretch}
 .insst{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink)}.insst li{margin:0 0 4px}
 .insst.both{list-style:none;padding-left:0}
+.shic{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--line);color:var(--ink);font-weight:700;vertical-align:-6px;line-height:1}.shic svg{width:16px;height:16px}
 .bkl{margin:4px 0 0}
 .mbk.bkb{justify-content:flex-start;margin-top:8px}
 .wbk{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--chip);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -842,7 +844,7 @@ const monthKeys=m=>{const[y,mo]=m.split('-').map(Number);return[...Array(new Dat
 const addM=(m,n)=>{const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const fmtM=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})};
 let ptrDown=false,D={},cur=today(),wk=monday(cur),mon=cur.slice(0,7),pend=false;
-const LS='ht:',APPV='7.9';
+const LS='ht:',APPV='7.10';
 const S=()=>D.settings||(D.settings={});
 const dget=k=>D['d-'+k]||{};
 const dset=k=>D['d-'+k]||(D['d-'+k]={c:{}});
@@ -1504,21 +1506,23 @@ const html=`<div class="pov swov" id="swov" role="dialog" aria-modal="true" aria
 <label class="swlab" for="swwin">My win this week</label><textarea id="swwin" maxlength="160" placeholder="e.g. Ran 4 times, even on a busy Wednesday">${esc(d.win)}</textarea><div class="swwr"><p class="mut swhelp">Change it, or clear it to leave it off the card.</p>${d.rev?'<button type="button" class="lnk3 swrev" data-swrev="1">Use my review answer ›</button>':''}</div>
 ${d.best?`<label class="swrow"><span>Show my strongest habit</span><input type="checkbox" role="switch" class="swtg" id="swst" checked></label>`:''}
 <label class="swlab" for="swcap">Message sent with the picture</label><textarea id="swcap" class="swcap" maxlength="300">${esc(d.cap)}</textarea>
-<div class="wrow swbtns">${can?`<button type="button" class="btn ghost" data-swx>Cancel</button><button type="button" class="btn" data-swgo>Share</button>`:`<button type="button" class="btn" data-swdl>Download image</button><button type="button" class="btn ghost" data-swcp>Copy message</button>`}</div>${can?'':'<button type="button" class="lnk3 swcancel" data-swx>Cancel</button>'}</div></div>`;
+<div class="wrow swbtns">${can?`<button type="button" class="btn" data-swgo><span aria-hidden="true">📤</span> Share</button>`:`<button type="button" class="btn" data-swdl>Download image</button><button type="button" class="btn ghost" data-swcp>Copy message</button>`}</div>${can?'<div class="swlinks"><button type="button" class="lnk3" data-swsave>Save image</button><span aria-hidden="true">·</span><button type="button" class="lnk3" data-swx>Cancel</button></div>':'<button type="button" class="lnk3 swcancel" data-swx>Cancel</button>'}</div></div>`;
 document.body.insertAdjacentHTML('beforeend',html);const ov=document.getElementById('swov');let tm=0;
 ov.addEventListener('input',e=>{if(e.target.id=='swwin'){clearTimeout(tm);tm=setTimeout(swPaint,180)}});
 ov.addEventListener('change',e=>{if(e.target.id=='swst')swPaint()});
 ov.addEventListener('click',e=>{if(e.target===ov){swClose();return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  if(ds.swshape){swO.shape=ds.swshape;ov.querySelectorAll('[data-swshape]').forEach(x=>{const on=x.dataset.swshape==swO.shape;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});ov.querySelector('#swshn').textContent=swO.shape=='story'?'Story: for WhatsApp Status, Instagram, Facebook and Snapchat stories.':'Post: for chats and feeds.';swPaint()}
  else if(ds.swrev){const own=ds.swrev=='1',ta=ov.querySelector('#swwin');ta.value=own?swO.d.rev:swO.d.win;ds.swrev=own?'0':'1';b.textContent=own?'Use the app’s line ›':'Use my review answer ›';swPaint()}
- else if('swx' in ds)swClose();else if('swgo' in ds)swShare();else if('swdl' in ds)swDownload();else if('swcp' in ds)swCopy()});
+ else if('swx' in ds)swClose();else if('swgo' in ds)swShare();else if('swdl' in ds)swDownload();else if('swsave' in ds)swSave();else if('swcp' in ds)swCopy()});
 document.addEventListener('keydown',swKey,true);
 const go=()=>{swPaint();ov.querySelector('[data-swshape="post"]')?.focus()};
 if(document.fonts&&document.fonts.load)Promise.all(['700 64px Sora','italic 700 16px Sora','600 15px Sora','600 12px Inter','700 12px Inter','500 10px Inter'].map(x=>document.fonts.load(x))).then(go,go);else go()}
 const swBlob=()=>new Promise(r=>swO.cv.toBlob(r,'image/png'));
 const swName=()=>'my-week-'+swO.w+(swO.shape=='story'?'-story':'')+'.png';
 async function swShare(){if(!swO)return;swPaint();const bl=await swBlob(),cap=document.getElementById('swcap').value,f=new File([bl],swName(),{type:'image/png'});try{await navigator.share({files:[f],text:cap});swClose();st('Shared. Nice week.')}catch(e){if(e&&e.name=='AbortError')return;swDownload(bl);swCopy()}}
-async function swDownload(bl){if(!swO)return;if(!bl){swPaint();bl=await swBlob()}let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){}if(dl){try{await dl.save({filename:swName(),data:bl});st('Picture saved.')}catch(e){st(e&&e.code=='declined'?'Not saved.':e&&e.code=='host_unavailable'?'This app can’t save files. Open the tracker in a browser to save the picture.':'Couldn’t save the picture here. Try again.')}return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=swName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);st('Picture saved to your downloads.')}
+async function swDownload(bl){if(!swO)return;if(!bl){swPaint();bl=await swBlob()}let dl=null;try{dl=window.claude?.use?await window.claude.use('downloads'):null}catch(e){}if(dl){try{await dl.save({filename:swName(),data:bl});st('Picture saved.');return true}catch(e){st(e&&e.code=='declined'?'Not saved.':e&&e.code=='host_unavailable'?'This app can’t save files. Open the tracker in a browser to save the picture.':'Couldn’t save the picture here. Try again.')}return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=swName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);st('Picture saved to your downloads.');return true}
+// D5 fixes (2026-12-24): "Save image" next to Share: saves the picture, copies the message too, the sheet stays open
+async function swSave(){if(!swO)return;const el=document.getElementById('swcap'),v=el?el.value:'';if(!await swDownload())return;if(!v.trim())return;try{await navigator.clipboard.writeText(v);st('Picture saved. Message copied too.')}catch(e){}}
 function swCopy(){const el=document.getElementById('swcap');if(!el)return;const v=el.value,done=()=>st('Message copied. Paste it with the picture.'),old=()=>{el.focus();el.select();try{document.execCommand('copy')?done():st('Select the message and copy it.')}catch(e){st('Select the message and copy it.')}};try{navigator.clipboard.writeText(v).then(done,old)}catch(e){old()}}
 /* test copy only: fill last week with a mixed week (good, good, partial, missed, good, trip, good) so the weekly review and "Share my week" can be tried */
 function testWeek(){const w=wkPrev(monday(today())),t=today(),plan='ggplgtg';let n=0;hedit().forEach(h=>{if(!h.until&&h.from&&h.from>w)h.from=w});if(S().qmig&&S().qmig>w)S().qmig=w;save('settings');_hl=null;wkDays(w).forEach((k,i)=>{if(k>t)return;const d=dset(k),hs=appl(k),q=plan[i%7];d.c={};d.tasks=[];if(q=='t')d.trip=1;else{delete d.trip;const a=Math.floor(hs.length/2);hs.forEach((h,j)=>d.c[h.id]=q=='g'?'d':q=='p'?(j<a?'d':'m'):'x')}save('d-'+k);n++});_st=null;wk=w;location.hash='#week';render();st('Last week filled with a mixed sample ('+n+' days). Now do its weekly review.')}
@@ -1781,14 +1785,16 @@ const inApp=()=>INST.sa!=null?INST.sa:(matchMedia('(display-mode: standalone)').
 // the "Add to your home screen first" screen: first open in a phone browser, before the welcome questions; never in claude.ai or once installed
 const instNeed=()=>mode!='claude'&&!!phOS()&&!inApp()&&!lsGet('ht-instskip');
 const devNm=()=>phOS()=='android'?'Android':isPad()?'iPad':'iPhone';
+// the iPhone Share icon (square open at the top, arrow up), drawn; never the ⇧ character (D5 fixes, 2026-12-24)
+const SHIC='<span class="shic" role="img" aria-label="Share icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5"/><path d="M12 3v11.5M8.5 6.5 12 3l3.5 3.5"/></svg></span>';
 function instSteps(first){const os=phOS();
  if(os=='android')return`<ol class="insst"><li>Tap ${first&&deferred?'<b>Install now</b> below, or ':''}the <b aria-label="three-dot">⋮</b> menu at the top of Chrome.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>${first?'<li>Open Habit Tracker from your home screen and start there.</li>':''}</ol>`;
- if(os=='ios'){const b=iosBr(),w=b=='safari'?(isPad()?'at the top right':'at the bottom of the screen'):b=='chrome'?'at the top right, in the address bar':'in Safari at the bottom of the screen; in Chrome at the top right, in the address bar';
-  return`<ol class="insst"><li>Tap <b>Share</b> <span aria-hidden="true">⇧</span>: ${w}.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>${first?', then open Habit Tracker from your home screen and start there':''}.</li></ol>`}
- return`<ul class="insst both"><li><b>Android (Chrome):</b> ⋮ menu → Install app.</li><li><b>iPhone (Safari or Chrome):</b> Share ⇧ → Add to Home Screen → Add.</li></ul>`}
+ if(os=='ios'){const b=iosBr(),w=b=='safari'?(isPad()?'at the top right':'at the bottom of the screen')+'. On newer '+devNm()+'s, tap <b class="shic" aria-label="three-dot">⋯</b> first, then <b>Share</b>':b=='chrome'?'in the address bar':'in Safari at the bottom of the screen (or <b class="shic" aria-label="three-dot">⋯</b> → Share); in Chrome in the address bar';
+  return`<ol class="insst"><li>Tap <b>Share</b> ${SHIC} ${w}.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>${first?', then open Habit Tracker from your home screen and start there':''}.</li></ol>`}
+ return`<ul class="insst both"><li><b>Android (Chrome):</b> ⋮ menu → Install app.</li><li><b>iPhone (Safari or Chrome):</b> Share ${SHIC} (or <b class="shic" aria-label="three-dot">⋯</b> → Share) → Add to Home Screen → Add.</li></ul>`}
 function renderInst(){const os=phOS(),d=devNm();let b;
  if(!insStep)b=`<div class="card insc ins0"><div class="insic" aria-hidden="true">📲</div><h1>Add Habit Tracker to your home screen first</h1><p class="mut">It opens full-screen like an app and works without internet. Set it up there, so everything you enter stays in the app.</p><div class="insb col"><button class="btn" data-insgo>Show me how</button><button class="btn ghost" data-insskip>Continue in the browser</button></div></div>`;
- else b=`<div class="card insc"><div class="insh"><span aria-hidden="true">📲</span><h1 tabindex="-1">Add to your home screen (${d})</h1></div>${instSteps(1)}${os=='ios'?`<p class="mut">Don’t see it? Your ${d} may need an update, or open this page in Safari. On ${d}, what you enter in the browser doesn’t move to the home-screen app.</p>`:''}<div class="insb">${os=='android'?`<button class="btn" data-act="inst" id="instb" ${deferred?'':'hidden'}>Install now</button>`:''}<button class="btn ghost" data-insskip>Continue in the browser</button></div></div>`;
+ else b=`<div class="card insc"><div class="insh"><span aria-hidden="true">📲</span><h1 tabindex="-1">Add to your home screen (${d})</h1></div>${instSteps(1)}${os=='ios'?`<p class="mut">Don’t see it? Your ${d} may need an update${iosBr()=='safari'?'':', or open this page in Safari'}. On ${d}, what you enter in the browser doesn’t move to the home-screen app.</p>`:''}<div class="insb">${os=='android'?`<button class="btn" data-act="inst" id="instb" ${deferred?'':'hidden'}>Install now</button>`:''}<button class="btn ghost" data-insskip>Continue in the browser</button></div></div>`;
  document.getElementById('app').innerHTML=`<main class="wrap wlc" id="insw" aria-label="Add to your home screen">${b}</main>`}
 function insClick(ds){
  if('insgo' in ds){insStep=1;render();scrollTo(0,0);setTimeout(()=>document.querySelector('#insw h1')?.focus?.(),0);return true}
