@@ -1,6 +1,6 @@
 // Offline support: keeps the app shell and fonts cached so the tracker opens without internet.
 // VERSION must match APPV in index.html; it changes with every release so installed phones fetch the update.
-const VERSION = 'ht-7.10'; // keep equal to APPV in index.html
+const VERSION = 'ht-7.11'; // keep equal to APPV in index.html
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
