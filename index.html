@@ -1394,7 +1394,7 @@ const monthKeys=m=>{const[y,mo]=m.split('-').map(Number);return[...Array(new Dat
 const addM=(m,n)=>{const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const fmtM=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})};
 let ptrDown=false,D={},cur=today(),wk=monday(cur),mon=cur.slice(0,7),pend=false;
-const LS='ht:',APPV='7.11';
+const LS='ht:',APPV='7.12';
 const S=()=>D.settings||(D.settings={});
 const dget=k=>D['d-'+k]||{};
 const dset=k=>D['d-'+k]||(D['d-'+k]={c:{}});
@@ -2686,7 +2686,7 @@ function hClick(ds,b){
  if(ds.hxgo!=null){const to=ds.hxgo;if(to.startsWith('#habits/add')&&!to.slice(12)&&location.hash.startsWith('#habits/add/')){hd=null;hdKey=''}hRmAsk=null;if(location.hash==to)render();else location.hash=to;return true}
  if(ds.hxown!=null){hFrom=ds.hxown;hd=null;hdKey='';location.hash='#habits/new';setTimeout(()=>{if(!ds.hxown)document.getElementById('hx-n')?.focus()},60);return true}
  if('hxqx' in ds){hQ='';render();document.getElementById('hx-q')?.focus();return true}
- if(ds.hxchip){hChip=ds.hxchip;render();return true}
+ if(ds.hxchip){/* keep the topic row where it was: the redraw started it from the left, hiding the chosen topic (owner's phone, 2026-12-31) */const sl=document.querySelector('.hxchips')?.scrollLeft||0;hChip=ds.hxchip;render();const r=document.querySelector('.hxchips');if(r){r.scrollLeft=sl;const on=r.querySelector('.chip.on');if(on){const a=on.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.right>b.right)r.scrollLeft+=a.right-b.right+8;else if(a.left<b.left)r.scrollLeft-=b.left-a.left+8}}return true}
  const f=hTarget();
  if(ds.hxk&&f){if(hSh){const h=HL().find(x=>x.id==hSh.id);if(h&&kdOf(h)==ds.hxk){hSh.f=draftOf(h)}else setKind(f,ds.hxk)}else setKind(f,ds.hxk);hUo=false;render();return true}
  if(ds.hxu!=null&&f){setUnit(f,ds.hxu);hUo=false;render();return true}
